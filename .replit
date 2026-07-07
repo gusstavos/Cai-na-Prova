@@ -1,0 +1,38 @@
+modules = ["nodejs-24", "postgresql-16"]
+
+[deployment]
+router = "application"
+deploymentTarget = "autoscale"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+runButton = "Project"
+
+[agent]
+stack = "PNPM_WORKSPACE"
+expertMode = true
+integrations = ["stripe:1.0.0"]
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+EXPO_PUBLIC_FIREBASE_API_KEY = "AIzaSyB4S-NypMC4E_CfqgV8-Z7Qi6-DgdmJtys"
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN = "cai-na-prova.firebaseapp.com"
+EXPO_PUBLIC_FIREBASE_PROJECT_ID = "cai-na-prova"
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET = "cai-na-prova.firebasestorage.app"
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID = "504276178365"
+EXPO_PUBLIC_FIREBASE_APP_ID = "1:504276178365:web:b5cf2585b0bd5aba752ed4"
+EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID = "G-BWT9E9GSX0"
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID = "504276178365-mff2rg42c28gmn57tlo077c1qemuqqq4.apps.googleusercontent.com"
+EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID = "504276178365-u7mvt3bivf5anm7lud4ghjdpjpglgju3.apps.googleusercontent.com"
+MP_COMMISSION_RATE = "0.20"
+
+[nix]
+channel = "stable-25_05"

@@ -1,0 +1,155 @@
+Implemente um sistema completo de pagamento, agendamento de aulas e cancelamento utilizando a API do Mercado Pago.
+
+OBJETIVO:
+Criar um fluxo onde o aluno só consegue agendar uma aula após realizar o pagamento, com controle de status, comissão da plataforma e possibilidade de cancelamento com reembolso.
+
+========================
+💳 FLUXO DE PAGAMENTO
+=====================
+
+1. Quando o aluno clicar em "Agendar aula":
+
+   * NÃO criar a aula imediatamente
+   * Redirecionar para o pagamento via Mercado Pago
+
+2. Criar endpoint:
+   POST /criar-pagamento
+
+   Deve:
+
+   * Receber: alunoId, professorId, valor
+   * Criar preferência de pagamento no Mercado Pago
+   * Incluir metadata:
+
+     * alunoId
+     * professorId
+   * Retornar link de pagamento (init_point)
+
+3. Após pagamento aprovado:
+
+   * Usar webhook (/webhook)
+   * Verificar status "approved"
+   * Criar aula com status:
+     "aguardando_professor"
+
+========================
+💰 SPLIT (COMISSÃO)
+===================
+
+* Implementar comissão da plataforma:
+  Exemplo:
+
+  * Aula: R$60
+  * Comissão: 20%
+  * Plataforma: R$12
+  * Professor: R$48
+
+* Utilizar application_fee (ou equivalente do Mercado Pago)
+
+========================
+📋 SISTEMA DE AULAS
+===================
+
+Estrutura da aula:
+
+* id
+* alunoId
+* professorId
+* status:
+
+  * aguardando_pagamento
+  * aguardando_professor
+  * confirmada
+  * cancelada
+* paymentId
+
+========================
+👨‍🏫 PROFESSOR
+===============
+
+Criar endpoint:
+POST /aceitar-aula
+
+* Professor pode aceitar:
+  status → confirmada
+
+* Professor pode recusar:
+  status → cancelada
+  → iniciar reembolso
+
+========================
+❌ CANCELAMENTO DE AULA
+======================
+
+Criar funcionalidade para:
+
+* Aluno cancelar aula
+* Professor cancelar aula
+
+Criar endpoint:
+POST /cancelar-aula
+
+Regras:
+
+* Receber:
+
+  * aulaId
+  * userId
+  * tipo (aluno ou professor)
+
+* Ao cancelar:
+
+  * status → cancelada
+
+* Se pagamento já foi feito:
+  → iniciar reembolso automático via Mercado Pago
+
+========================
+💸 REEMBOLSO
+============
+
+Criar função:
+refundPayment(paymentId)
+
+* Usar API do Mercado Pago
+* Devolver valor ao aluno
+* Registrar status no sistema
+
+========================
+🔘 FRONTEND (IMPORTANTE)
+========================
+
+* Botão "Agendar aula":
+  → chama /criar-pagamento
+  → redireciona para pagamento
+
+* Botão "Cancelar aula":
+  → chama /cancelar-aula
+
+* Exibir status:
+
+  * aguardando pagamento
+  * aguardando professor
+  * confirmada
+  * cancelada
+
+========================
+🔐 SEGURANÇA
+============
+
+* NÃO permitir criar aula sem pagamento
+* Validar webhook corretamente
+* Garantir que só usuários envolvidos possam cancelar
+
+========================
+🎯 RESULTADO FINAL
+==================
+
+* Pagamento obrigatório antes de agendar
+* Split automático da plataforma
+* Professor aceita ou recusa
+* Cancelamento por ambos os lados
+* Reembolso automático funcionando
+* Fluxo completo estilo marketplace (Uber/iFood)
+
+Se necessário, implemente o backend completo em Node.js (Express) com exemplos de código.

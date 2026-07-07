@@ -1,0 +1,13 @@
+uploads = []
+
+[[generated]]
+id = "Zuzy05tR8QjHSS0FXJFfp"
+uri = "file://artifacts/cai-na-prova/assets/images/icon.png"
+type = "image"
+title = "cai-na-prova-app-icon"
+
+[[outputs]]
+id = "LwhYncL4afzHMGDIhrfE6"
+uri = "file://release/cai-na-prova.zip"
+type = "unspecified"
+title = "Cai na Prova — projeto completo (.zip)"

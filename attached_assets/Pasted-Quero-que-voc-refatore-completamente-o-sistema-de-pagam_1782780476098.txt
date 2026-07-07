@@ -1,0 +1,201 @@
+Quero que você refatore completamente o sistema de pagamentos do projeto, removendo TODAS as implementações relacionadas ao Stripe Connect e substituindo integralmente pelo Mercado Pago.
+
+### 🔥 Objetivo geral:
+
+Implementar um sistema completo de pagamentos usando Mercado Pago, incluindo:
+
+* Pagamento obrigatório antes do agendamento da aula
+* Split de pagamento entre plataforma e professor
+* Controle de status de pagamento
+* Reembolso automático/manual
+* Cancelamento de aulas por aluno e professor
+
+---
+
+### 🧹 Remoção:
+
+* Remova todas as dependências, funções, rotas e variáveis relacionadas ao Stripe e Stripe Connect
+* Limpe variáveis de ambiente (STRIPE_*)
+* Remova lógica de onboarding do Stripe
+
+---
+
+### 💳 Mercado Pago - Implementação:
+
+#### 1. Configuração base:
+
+* Instalar SDK oficial do Mercado Pago
+* Criar variável de ambiente:
+
+  * `MERCADO_PAGO_ACCESS_TOKEN`
+* Criar serviço central de pagamento
+
+---
+
+#### 2. Fluxo de pagamento:
+
+* Antes de confirmar o agendamento, o aluno DEVE pagar
+* Criar preferência de pagamento (`preference`)
+* Retornar `init_point` para redirecionamento ou checkout
+
+Campos obrigatórios:
+
+* Valor da aula
+* Descrição
+* ID do aluno
+* ID do professor
+
+---
+
+#### 3. Split de pagamento:
+
+Implementar divisão automática:
+
+* Plataforma recebe X% (configurável, ex: 20%)
+* Professor recebe restante
+
+Usar:
+
+* `marketplace_fee`
+  OU
+* `application_fee` (dependendo do modelo)
+
+Se necessário:
+
+* Utilizar contas vinculadas (OAuth do Mercado Pago)
+
+---
+
+#### 4. Conexão de conta do professor:
+
+Criar sistema de onboarding:
+
+* Botão: "Conectar conta Mercado Pago"
+* Fluxo OAuth do Mercado Pago
+* Armazenar:
+
+  * access_token do professor
+  * user_id
+
+Criar endpoint:
+
+* `POST /connect/mercadopago`
+
+Criar botão na UI:
+
+* "Vincular conta para receber pagamentos"
+
+---
+
+#### 5. Webhooks:
+
+Criar endpoint:
+
+* `POST /webhook/mercadopago`
+
+Tratar eventos:
+
+* payment.approved
+* payment.rejected
+* payment.refunded
+
+Atualizar status da aula:
+
+* pending → paid → completed → refunded
+
+---
+
+#### 6. Reembolso:
+
+Criar função:
+
+* Reembolso total ou parcial
+
+Endpoint:
+
+* `POST /payments/:id/refund`
+
+Regras:
+
+* Pode ser acionado por professor ou aluno
+* Atualiza status da aula
+
+---
+
+#### 7. Cancelamento de aula:
+
+Criar:
+
+Botão na interface:
+
+* "Cancelar aula"
+
+Funcionalidade:
+
+* Tanto aluno quanto professor podem cancelar
+* Regras:
+
+  * Se pago → pode gerar reembolso
+  * Se não pago → apenas cancela
+
+Endpoint:
+
+* `POST /lessons/:id/cancel`
+
+---
+
+#### 8. Controle de status:
+
+Adicionar status na aula:
+
+* pending_payment
+* paid
+* canceled
+* refunded
+* completed
+
+---
+
+#### 9. Segurança:
+
+* Validar webhook com assinatura
+* Garantir que pagamento pertence ao usuário correto
+
+---
+
+#### 10. UI/UX:
+
+Criar botões:
+
+Aluno:
+
+* "Pagar aula"
+* "Cancelar aula"
+
+Professor:
+
+* "Ver pagamentos"
+* "Conectar conta Mercado Pago"
+* "Cancelar aula"
+
+---
+
+### ⚙️ Extras:
+
+* Criar logs de transações
+* Criar tabela de pagamentos
+* Relacionar pagamento com aula
+
+---
+
+### 🎯 Resultado esperado:
+
+Sistema 100% funcional onde:
+
+* O aluno só agenda após pagar
+* O professor recebe automaticamente sua parte
+* A plataforma retém sua taxa
+* Existe suporte a cancelamento e reembolso
+* Tudo integrado com Mercado Pago
+
+Implemente tudo com código organizado, modular e escalável.

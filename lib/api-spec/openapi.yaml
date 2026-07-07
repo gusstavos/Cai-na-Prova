@@ -1,0 +1,844 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: teachers
+    description: Teacher Mercado Pago onboarding operations
+  - name: bookings
+    description: Booking and payment operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Current authenticated user
+      description: Returns the Firebase user resolved from the bearer token.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /teachers/connect/mercadopago:
+    post:
+      operationId: connectMercadoPago
+      tags: [teachers]
+      summary: Start Mercado Pago account connection
+      description: >
+        Returns a Mercado Pago OAuth authorization URL for the teacher to open in
+        a browser and link their Mercado Pago account to the marketplace. After
+        authorizing, lesson payments are split to the teacher with the platform
+        commission collected automatically.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Authorization URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MpConnectLink"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Caller is not a teacher
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /teachers/connect/status:
+    get:
+      operationId: getConnectStatus
+      tags: [teachers]
+      summary: Teacher Mercado Pago connection status
+      description: >
+        Returns whether the authenticated teacher has connected their Mercado
+        Pago account and can receive lesson payments.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Connection status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectStatus"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Caller is not a teacher
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /bookings/payment:
+    post:
+      operationId: createBookingPayment
+      tags: [bookings]
+      summary: Create a Mercado Pago checkout for a lesson
+      description: >
+        Validates the parent, the teacher's availability and connection status,
+        creates a pending booking draft, and returns a Mercado Pago Checkout Pro
+        URL (init_point). No booking is visible to the teacher until the payment
+        is approved (handled by the webhook).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingPaymentInput"
+      responses:
+        "200":
+          description: Checkout created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingPayment"
+        "400":
+          description: Invalid booking input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Caller is not a parent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Teacher not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Teacher not accepting payments or slot unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /bookings/{id}/accept:
+    post:
+      operationId: acceptBooking
+      tags: [bookings]
+      summary: Teacher accepts a booking
+      description: >
+        Confirms a paid booking awaiting teacher confirmation, generates a Google
+        Meet link, and notifies the parent. Only the booking's teacher may call.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Booking confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingActionResult"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Caller is not the booking's teacher
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Booking not in a confirmable state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /bookings/{id}/decline:
+    post:
+      operationId: declineBooking
+      tags: [bookings]
+      summary: Teacher declines a booking
+      description: >
+        Declines a paid booking awaiting teacher confirmation, refunds the
+        student in full, and cancels the booking. Only the booking's teacher may
+        call.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Booking declined and refunded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingActionResult"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Caller is not the booking's teacher
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Booking not in a declinable state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /bookings/{id}/complete:
+    post:
+      operationId: completeBooking
+      tags: [bookings]
+      summary: Mark a lesson as completed
+      description: >
+        Marks a confirmed lesson (whose scheduled time has passed) as completed.
+        No money moves — the payment was already split at checkout time.
+        Idempotent. Either the booking's parent or teacher may call.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lesson completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingActionResult"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Caller is not a party to this booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Lesson not yet completable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /lessons/{id}/cancel:
+    post:
+      operationId: cancelBooking
+      tags: [bookings]
+      summary: Cancel a booking (parent or teacher)
+      description: >
+        Cancels a booking. If the lesson was already paid, the student is
+        refunded in full and the booking moves to `refunded`; otherwise it moves
+        to `cancelled`. Only the booking's parent or teacher may call.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Booking cancelled (and refunded when applicable)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingActionResult"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Caller is not a party to this booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Booking not in a cancellable state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /payments/{id}/refund:
+    post:
+      operationId: refundPayment
+      tags: [bookings]
+      summary: Refund a payment
+      description: >
+        Issues a full Mercado Pago refund for a payment and moves the related
+        booking to `refunded`. Idempotent. Only a party to the related booking
+        may call.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payment refunded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingActionResult"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Caller is not a party to this payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Payment not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Payment not in a refundable state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /bookings/{id}/review:
+    post:
+      operationId: submitReview
+      tags: [bookings]
+      summary: Submit a review for a completed lesson
+      description: >
+        The booking's parent submits a 0–5 star rating (with an optional comment)
+        for a lesson that has been marked `completed`. A booking can be reviewed
+        only once. The teacher's average rating and review count are recomputed
+        server-side and mirrored to Firestore for display, which in turn drives
+        the teacher's reputation-based price.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitReviewInput"
+      responses:
+        "200":
+          description: Review submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewResult"
+        "400":
+          description: Invalid review input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Caller is not the booking's parent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Lesson not completed or already reviewed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /bookings/{id}/student-review:
+    post:
+      operationId: submitStudentReview
+      tags: [bookings]
+      summary: Submit a star rating for the student of a completed lesson
+      description: >
+        The booking's teacher rates the student (responsável) 0–5 stars (no
+        comment) for a lesson that has been marked `completed`. A booking can be
+        rated only once in this direction. The student's average rating and
+        review count are recomputed server-side and mirrored to Firestore for
+        display.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitStudentReviewInput"
+      responses:
+        "200":
+          description: Student rating submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentRating"
+        "400":
+          description: Invalid rating input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Caller is not the booking's teacher
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Lesson not completed or student already rated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /students/{id}/rating:
+    get:
+      operationId: getStudentRating
+      tags: [students]
+      summary: A student's aggregate rating
+      description: >
+        Returns the authoritative average rating and review count a student
+        (responsável) has received from teachers across completed lessons.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Student rating aggregate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentRating"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /teachers/ratings:
+    get:
+      operationId: getTeacherRatings
+      tags: [teachers]
+      summary: Batch teacher rating aggregates
+      description: >
+        Returns the authoritative average rating and review count for many
+        teachers in a single request, so the marketplace list can show the same
+        reputation-based price as the teacher detail page.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: ids
+          in: query
+          required: true
+          schema:
+            type: string
+          description: >
+            Comma-separated teacher ids. Capped at 100 ids per request; the
+            client chunks larger rosters into multiple requests.
+      responses:
+        "200":
+          description: Rating aggregates for the requested teachers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeacherRatings"
+        "400":
+          description: Too many teacher ids in a single request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /teachers/{id}/reviews:
+    get:
+      operationId: getTeacherReviews
+      tags: [teachers]
+      summary: List a teacher's reviews
+      description: >
+        Returns a teacher's reviews (most recent first) together with the
+        aggregate average rating and review count.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Teacher reviews
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeacherReviews"
+        "401":
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    AuthUser:
+      type: object
+      properties:
+        uid:
+          type: string
+        email:
+          type: string
+      required:
+        - uid
+    MpConnectLink:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+        - url
+    ConnectStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        mpUserId:
+          type:
+            - string
+            - "null"
+        onboardingStatus:
+          type: string
+          enum:
+            - not_started
+            - connected
+      required:
+        - connected
+        - mpUserId
+        - onboardingStatus
+    BookingPaymentInput:
+      type: object
+      properties:
+        teacherId:
+          type: string
+        subject:
+          type: string
+        content:
+          type: string
+        notes:
+          type: string
+        date:
+          type: string
+          description: Lesson date in YYYY-MM-DD format
+        time:
+          type: string
+          description: Lesson start time in HH:mm format
+      required:
+        - teacherId
+        - subject
+        - content
+        - date
+        - time
+    BookingPayment:
+      type: object
+      properties:
+        initPoint:
+          type: string
+          description: Mercado Pago Checkout Pro URL to open in a browser
+        bookingId:
+          type: string
+        paymentId:
+          type: string
+      required:
+        - initPoint
+        - bookingId
+        - paymentId
+    BookingActionResult:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        meetLink:
+          type:
+            - string
+            - "null"
+      required:
+        - id
+        - status
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    SubmitReviewInput:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 0
+          maximum: 5
+          description: Star rating from 0 to 5
+        comment:
+          type: string
+          description: Optional written feedback
+      required:
+        - rating
+    Review:
+      type: object
+      properties:
+        id:
+          type: string
+        bookingId:
+          type: string
+        teacherId:
+          type: string
+        parentName:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - bookingId
+        - teacherId
+        - parentName
+        - rating
+        - createdAt
+    ReviewResult:
+      type: object
+      properties:
+        review:
+          $ref: "#/components/schemas/Review"
+        ratingAvg:
+          type: number
+        reviewCount:
+          type: integer
+      required:
+        - review
+        - ratingAvg
+        - reviewCount
+    TeacherReviews:
+      type: object
+      properties:
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+        ratingAvg:
+          type: number
+        reviewCount:
+          type: integer
+      required:
+        - reviews
+        - ratingAvg
+        - reviewCount
+    TeacherRatingAggregate:
+      type: object
+      properties:
+        teacherId:
+          type: string
+        ratingAvg:
+          type: number
+        reviewCount:
+          type: integer
+      required:
+        - teacherId
+        - ratingAvg
+        - reviewCount
+    TeacherRatings:
+      type: object
+      properties:
+        ratings:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeacherRatingAggregate"
+      required:
+        - ratings
+    SubmitStudentReviewInput:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 0
+          maximum: 5
+          description: Star rating from 0 to 5
+      required:
+        - rating
+    StudentRating:
+      type: object
+      properties:
+        ratingAvg:
+          type: number
+        reviewCount:
+          type: integer
+      required:
+        - ratingAvg
+        - reviewCount

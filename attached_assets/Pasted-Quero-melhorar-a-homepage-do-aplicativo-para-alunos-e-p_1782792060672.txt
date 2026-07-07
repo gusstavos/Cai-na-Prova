@@ -1,0 +1,148 @@
+Quero melhorar a homepage do aplicativo para alunos e professores, tornando-a mais informativa e interativa, com foco em agendamentos e sistema de avaliações.
+
+====================================
+👨‍🏫 1. HOMEPAGE DO PROFESSOR
+==============================
+
+Atualizar a aba inicial do professor com as seguintes melhorias:
+
+1. Exibir próximo agendamento:
+
+   * Mostrar na homepage:
+
+     * Nome do aluno
+     * Data da aula
+     * Horário
+   * Se não houver agendamento:
+
+     * Exibir mensagem: "Nenhuma aula agendada"
+
+2. Informações do professor:
+
+   * Exibir ao lado do nome:
+
+     * Nota média (ex: 4.5 ⭐)
+     * Quantidade de avaliações
+
+3. Comentários recebidos:
+
+   * Criar seção:
+     "Avaliações dos alunos"
+   * Exibir lista com:
+
+     * Nome do aluno (ou anonimizado)
+     * Nota (estrelas)
+     * Comentário
+     * Data
+
+====================================
+⭐ 2. SISTEMA DE AVALIAÇÃO DO PROFESSOR
+======================================
+
+1. Após a aula:
+
+   * Aluno pode avaliar o professor
+
+2. Campos:
+
+   * Nota: 0 a 5 estrelas
+   * Comentário (obrigatório ou opcional)
+
+3. Salvar no banco:
+
+   * professorId
+   * alunoId
+   * rating
+   * comment
+   * createdAt
+
+4. Calcular automaticamente:
+
+   * Média de avaliações
+   * Total de avaliações
+
+====================================
+🎓 3. AVALIAÇÃO DO ALUNO
+========================
+
+Criar sistema onde o professor avalia o aluno:
+
+* Apenas estrelas (0 a 5)
+* Sem comentário
+
+Salvar:
+
+* alunoId
+* professorId
+* rating
+
+Exibir no perfil do aluno:
+
+* Média de avaliação
+
+====================================
+🔍 4. VISUALIZAÇÃO PARA O ALUNO (ANTES DE AGENDAR)
+==================================================
+
+Quando o aluno for escolher um professor:
+
+Exibir:
+
+* Nome do professor
+* Nota média (ex: 4.7 ⭐)
+* Quantidade de avaliações
+* Lista de comentários
+
+Criar UI estilo marketplace:
+
+* Cartão do professor com:
+
+  * Foto
+  * Nome
+  * Nota
+  * Preço por aula
+
+====================================
+📅 5. INTEGRAÇÃO COM AGENDAMENTO
+================================
+
+* Ao clicar em um professor:
+
+  * Mostrar perfil completo
+  * Mostrar avaliações
+  * Mostrar comentários
+  * Botão "Agendar aula"
+
+====================================
+🎯 6. MELHORIAS VISUAIS
+=======================
+
+* Usar ícones de estrela ⭐
+
+* Diferenciar visualmente:
+
+  * Avaliações positivas
+  * Avaliações médias/baixas
+
+* Layout moderno tipo:
+
+  * Uber
+  * iFood
+
+====================================
+🎯 RESULTADO FINAL
+==================
+
+* Professor vê:
+
+  * Próxima aula
+  * Avaliações e comentários
+
+* Aluno vê:
+
+  * Avaliações antes de contratar
+  * Perfil completo do professor
+
+* Sistema de reputação funcionando para ambos
+
+Organizar código de forma modular e escalável.

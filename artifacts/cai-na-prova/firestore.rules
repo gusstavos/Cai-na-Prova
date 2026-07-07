@@ -1,0 +1,94 @@
+rules_version = '2';
+
+// Cai na Prova — Firestore security rules.
+//
+// Payments and all booking state transitions are owned by the API server, which
+// writes through the Firebase Admin SDK and therefore BYPASSES these rules.
+// Everything below describes what untrusted CLIENTS are allowed to do. The core
+// guarantees: clients can never create or mutate bookings (so a paid booking can
+// only ever exist after the server confirms payment), and teachers can never
+// write their own Mercado Pago payment fields.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // User profiles: each user reads and writes only their own document, but may
+    // NEVER write the server-managed reputation fields mirrored here. A
+    // parent/responsável's rating is server-authoritative (derived from teacher
+    // ratings in Postgres), so a client must not be able to fake it. Other
+    // fields (e.g. photoUrl, name) stay client-writable.
+    match /users/{uid} {
+      function serverManagedUserKeys() {
+        return ['studentRating', 'studentReviewCount'];
+      }
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && !request.resource.data.keys().hasAny(serverManagedUserKeys());
+      allow update: if isSignedIn()
+        && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverManagedUserKeys());
+      allow delete: if false;
+    }
+
+    // Teacher profiles: any signed-in user may read them to browse the
+    // marketplace. A teacher may create/edit only their own profile, and may
+    // NEVER write the server-managed fields mirrored here: the Mercado Pago
+    // payment fields, nor the reputation/pricing fields (rating, reviewCount,
+    // pricePerHour). Price is server-authoritative and derived from ratings, so
+    // a client must not be able to set its own price or fake its reputation.
+    match /teachers/{teacherId} {
+      function serverManagedKeys() {
+        return [
+          'mercadoPagoUserId',
+          'paymentsOnboardingStatus',
+          'paymentsProvider',
+          'paymentsConnected',
+          'rating',
+          'reviewCount',
+          'pricePerHour'
+        ];
+      }
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.auth.uid == teacherId
+        && !request.resource.data.keys().hasAny(serverManagedKeys());
+      allow update: if isSignedIn()
+        && request.auth.uid == teacherId
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverManagedKeys());
+      allow delete: if false;
+    }
+
+    // Bookings: written EXCLUSIVELY by the API server. Clients may only read
+    // bookings they are a party to, and may never create, update, or delete one.
+    match /bookings/{bookingId} {
+      allow read: if isSignedIn()
+        && (resource.data.parentId == request.auth.uid
+            || resource.data.teacherId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Chat messages: scoped to the two parties of the parent booking. A client
+    // may post its own messages only; system messages (e.g. the confirmation
+    // card carrying the Meet link) are written by the server and are read-only
+    // for clients.
+    match /chats/{bookingId}/messages/{messageId} {
+      function booking() {
+        return get(/databases/$(database)/documents/bookings/$(bookingId)).data;
+      }
+      function isParty() {
+        return isSignedIn()
+          && (booking().parentId == request.auth.uid
+              || booking().teacherId == request.auth.uid);
+      }
+      allow read: if isParty();
+      allow create: if isParty()
+        && request.resource.data.senderId == request.auth.uid
+        && request.resource.data.isSystem != true;
+      allow update, delete: if false;
+    }
+  }
+}

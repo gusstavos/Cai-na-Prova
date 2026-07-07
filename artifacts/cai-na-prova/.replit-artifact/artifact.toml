@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "Cai na Prova"
+version = "1.0.0"
+id = "artifacts/cai-na-prova"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 18777
+
+[services.development]
+run = "pnpm --filter @workspace/cai-na-prova run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/cai-na-prova", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/cai-na-prova", "run", "serve" ]
+
+[services.env]
+PORT = "18777"
+BASE_PATH = "/"

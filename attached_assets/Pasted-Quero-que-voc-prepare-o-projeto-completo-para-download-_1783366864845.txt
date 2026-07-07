@@ -1,0 +1,102 @@
+Quero que você prepare o projeto completo para download e distribuição, incluindo versão web e versão mobile (Android e iOS).
+
+====================================
+📦 1. EXPORTAR PROJETO COMPLETO
+===============================
+
+* Gerar um arquivo .zip contendo TODO o projeto:
+
+  * frontend (web)
+  * backend (API)
+  * versão mobile
+
+* Garantir que o projeto esteja organizado e funcional
+
+====================================
+🌐 2. VERSÃO WEB (PRODUÇÃO)
+===========================
+
+* Gerar build de produção do frontend web
+* Criar pasta /dist ou /build com arquivos otimizados
+* Garantir que a versão web funcione ao abrir no navegador
+
+====================================
+📱 3. VERSÃO MOBILE (ANDROID E iOS)
+===================================
+
+Criar versão mobile usando React Native com Expo:
+
+* Criar pasta /mobile
+* Adaptar telas principais:
+
+  * Login
+  * Home (aluno e professor)
+  * Agendamento
+  * Pagamento
+  * Perfil
+
+====================================
+⚙️ 4. CONFIGURAÇÃO DO APP
+=========================
+
+Configurar:
+
+* Nome: "Cai na Prova"
+* Ícone do app
+* Splash screen
+
+Criar:
+
+* app.json configurado
+
+====================================
+📦 5. GERAR BUILDS MOBILE
+=========================
+
+Configurar Expo EAS para gerar:
+
+ANDROID:
+
+* APK (instalação direta)
+* AAB (Play Store)
+
+iOS:
+
+* IPA (App Store)
+
+Criar comandos prontos:
+
+* build:android
+* build:ios
+
+====================================
+⬇️ 6. GERAR DOWNLOAD
+====================
+
+Criar opção para download com:
+
+* Arquivo .zip contendo tudo
+* Instruções no README.md
+
+====================================
+📋 7. README (PASSO A PASSO)
+============================
+
+Incluir instruções claras:
+
+1. Como rodar o projeto web
+2. Como rodar o mobile
+3. Como gerar APK
+4. Como gerar app iOS
+
+====================================
+🎯 RESULTADO FINAL
+==================
+
+* Projeto completo baixável (.zip)
+* Versão web pronta
+* Versão mobile configurada
+* Pronto para gerar APK e iOS
+* Pronto para publicação nas lojas
+
+Organizar tudo com código limpo e sem erros.

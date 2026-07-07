@@ -1,0 +1,153 @@
+Quero implementar melhorias no aplicativo com foco em cancelamento de aulas, perfil de usuário e sistema de avaliação com impacto no preço.
+
+====================================
+❌ 1. CANCELAMENTO DE AULA (FUNCIONAL)
+=====================================
+
+Corrigir e implementar o botão "Cancelar aula" com funcionamento completo:
+
+Fluxo:
+
+1. Quando o usuário clicar em "Cancelar aula":
+
+   * Exibir um modal de confirmação:
+     "Tem certeza que deseja cancelar esta aula?"
+
+2. Se confirmar:
+
+   * Atualizar status da aula para:
+     "cancelada"
+
+3. Se a aula já foi paga:
+
+   * Executar reembolso automático via Mercado Pago
+
+4. Atualizar interface:
+
+   * A aula deve aparecer com:
+     "Aula cancelada"
+   * Mostrar visual diferente (ex: cor vermelha ou badge)
+
+5. Garantir:
+
+   * Tanto aluno quanto professor podem cancelar
+   * Não permitir cancelar aula já cancelada
+
+Endpoint:
+POST /lessons/:id/cancel
+
+====================================
+👤 2. FOTO DE PERFIL (USUÁRIO)
+==============================
+
+Adicionar sistema de upload de foto de perfil:
+
+Funcionalidades:
+
+* Usuário pode adicionar ou alterar foto
+* Exibir foto no perfil e no app
+
+Backend:
+
+* Criar campo:
+  profileImageUrl
+
+* Criar endpoint:
+  POST /upload-profile-image
+
+Frontend:
+
+* Botão:
+  "Adicionar foto"
+* Permitir upload de imagem (JPG/PNG)
+* Exibir preview antes de salvar
+
+Sugestão técnica:
+
+* Usar armazenamento como:
+
+  * Firebase Storage OU Cloudinary OU armazenamento local (temporário)
+
+====================================
+⭐ 3. SISTEMA DE AVALIAÇÃO (0 a 5 estrelas)
+==========================================
+
+Criar sistema completo de avaliação:
+
+1. Após aula concluída:
+
+   * Aluno pode avaliar professor
+
+2. Interface:
+
+   * Seleção de 0 a 5 estrelas
+   * Campo opcional de comentário
+
+3. Backend:
+   Criar estrutura:
+
+* rating (0 a 5)
+* comment
+* professorId
+* alunoId
+
+4. Calcular média do professor:
+
+* rating médio automático
+
+====================================
+💰 4. PREÇO DINÂMICO BASEADO NA AVALIAÇÃO
+=========================================
+
+Regras:
+
+* Todos os professores começam com:
+  R$60 por aula
+
+* Sistema de progressão:
+
+  * Até 4.0 estrelas → R$60
+  * Acima de 4.0 → começa a aumentar
+
+* Implementar lógica:
+
+  * Quanto maior a avaliação → maior o preço
+  * Aumento gradual baseado na média
+
+IMPORTANTE:
+
+* Deixar configurável:
+
+  * Percentual de aumento
+  * Faixa de progressão
+
+Exemplo (flexível):
+
+* 4.3 → +10%
+* 4.5 → +15%
+* 4.8 → +25%
+
+Criar função:
+calculatePrice(rating)
+
+====================================
+📊 5. ATUALIZAÇÃO AUTOMÁTICA DO PREÇO
+=====================================
+
+* Sempre que nova avaliação for feita:
+  → recalcular preço do professor
+
+* Atualizar no perfil automaticamente
+
+====================================
+🎯 RESULTADO FINAL
+==================
+
+* Cancelamento funcionando com reembolso
+* Aula aparece como "cancelada"
+* Usuários podem ter foto de perfil
+* Sistema de avaliação completo
+* Preço dinâmico baseado em reputação
+* Lógica escalável e configurável
+
+Organizar código de forma limpa e modular.

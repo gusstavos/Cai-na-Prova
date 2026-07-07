@@ -1,0 +1,100 @@
+Atualize o aplicativo "Cai na Prova" com as seguintes melhorias e novas funcionalidades.
+
+OBJETIVO:
+Evoluir o sistema atual para incluir autenticação, agendamento de aulas mais completo e melhoria no cadastro de professores.
+
+========================
+🔐 AUTENTICAÇÃO
+===============
+
+Implementar autenticação utilizando Firebase Auth.
+
+Permitir login com:
+
+1. E-mail e senha
+2. Conta Google (Google Sign-In)
+
+Garantir que tanto "Responsável" (cliente) quanto "Professor" possam se autenticar.
+
+========================
+🔵 FUNCIONALIDADES PARA RESPONSÁVEL (ALUNO)
+===========================================
+
+Melhorar o processo de agendamento de aula.
+
+Ao clicar em "Agendar aula", deve aparecer um formulário com:
+
+* Matéria (selecionar entre as matérias que o professor oferece)
+* Conteúdo/assunto específico (ex: frações, equações, leis de Newton)
+* Campo de observação (opcional, texto livre)
+* Seleção de data (calendário)
+* Seleção de horário
+
+Ao confirmar, deve ser criado um agendamento contendo:
+
+* ID do aluno/responsável
+* ID do professor
+* Matéria
+* Conteúdo
+* Observação
+* Data
+* Horário
+* Status (pendente, aceito, recusado)
+
+========================
+🟢 FUNCIONALIDADES PARA PROFESSOR
+=================================
+
+Melhorar o cadastro do professor com os seguintes campos:
+
+* Matérias que leciona (permitir múltiplas)
+
+* Nível de ensino:
+
+  * Fundamental I
+  * Fundamental II
+  * Ensino Médio
+
+* Anos/séries específicas:
+
+  * Ex: 6º, 7º, 8º, 9º, 1º, 2º, 3º ano
+
+* Disponibilidade de agenda:
+
+  * Dias da semana
+  * Horários disponíveis (ex: 08:00–12:00, 14:00–18:00)
+
+Essas informações devem ser armazenadas de forma estruturada no banco de dados.
+
+========================
+🟡 ATUALIZAÇÕES DO SISTEMA
+==========================
+
+Atualizar a estrutura do banco de dados para incluir:
+
+* Usuários
+* Professores
+* Agendamentos (aulas)
+
+Garantir que:
+
+* Cada agendamento esteja vinculado a um professor e a um aluno
+* O sistema esteja preparado para futuras funcionalidades como:
+
+  * Notificações
+  * Pagamentos
+
+========================
+📦 ENTREGA ESPERADA
+===================
+
+* Código atualizado das rotas do backend
+* Exemplos de estrutura de dados (JSON)
+* Explicação passo a passo para implementação
+* Instruções para testar cada funcionalidade
+
+IMPORTANTE:
+
+* Manter o código simples e fácil de entender
+* Explicar como se fosse para um iniciante
+* Se necessário, dividir a implementação em etapas

@@ -1,0 +1,120 @@
+Quero preparar o projeto atual para ser exportado e transformado em aplicativo mobile (Android APK e iOS), com opção de download do código pronto.
+
+====================================
+📦 1. PREPARAR PROJETO PARA EXPORTAÇÃO
+======================================
+
+* Organizar todo o projeto
+* Garantir que não há erros de build
+* Separar frontend e backend (se necessário)
+* Criar estrutura limpa e pronta para produção
+
+Criar:
+
+* README.md com instruções
+* .env.example com variáveis necessárias
+
+====================================
+📱 2. CONVERTER PARA MOBILE (EXPO)
+==================================
+
+Criar uma versão mobile usando React Native com Expo:
+
+* Criar pasta: /mobile
+
+* Configurar projeto Expo
+
+* Adaptar telas principais:
+
+  * Login
+  * Home (aluno/professor)
+  * Agendamento
+  * Pagamento
+  * Perfil
+
+* Garantir responsividade mobile
+
+====================================
+⚙️ 3. CONFIGURAÇÃO DO APP
+=========================
+
+Configurar:
+
+* Nome do app: "Cai na Prova"
+* Ícone do app
+* Splash screen
+
+Criar arquivo:
+
+* app.json (Expo)
+
+====================================
+💳 4. PAGAMENTO MOBILE
+======================
+
+* Garantir que Mercado Pago funcione no mobile
+* Abrir checkout via:
+
+  * navegador externo OU WebView
+
+====================================
+📦 5. GERAR ARQUIVO PARA DOWNLOAD
+=================================
+
+Criar opção de download do projeto completo:
+
+* Gerar arquivo .zip contendo:
+
+  * frontend
+  * backend
+  * mobile (Expo)
+  * README com instruções
+
+====================================
+🤖 6. BUILD PARA APK E iOS
+==========================
+
+Configurar Expo EAS:
+
+* Instalar:
+  npm install -g eas-cli
+
+* Criar comandos prontos:
+
+  * build Android (APK/AAB)
+  * build iOS (IPA)
+
+====================================
+🏗️ 7. SCRIPTS AUTOMÁTICOS
+==========================
+
+Adicionar no package.json:
+
+* "build:android"
+* "build:ios"
+* "start:mobile"
+
+====================================
+📋 8. INSTRUÇÕES DE USO
+=======================
+
+No README incluir:
+
+PASSO A PASSO:
+
+1. Instalar dependências
+2. Rodar projeto
+3. Gerar build Android
+4. Gerar build iOS
+
+====================================
+🎯 RESULTADO FINAL
+==================
+
+* Projeto organizado e exportável
+* Arquivo .zip para download
+* Versão mobile funcional
+* Pronto para gerar APK e app iOS
+* Pronto para publicação nas lojas
+
+Gerar tudo com código limpo, funcional e bem estruturado.

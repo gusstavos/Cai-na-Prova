@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Cai na Prova — Firebase Storage security rules.
+//
+// The only client-writable area is each user's own profile-photo folder. Photos
+// are publicly readable so they can render in the marketplace (the teacher's
+// `photoUrl` is a download URL stored on their profile). Everything else is
+// denied to clients; server-side writes via the Admin SDK bypass these rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Profile photos: /profilePhotos/{uid}/... — owner-write, public-read.
+    // Limited to images up to 5 MB to prevent abuse.
+    match /profilePhotos/{uid}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Everything else is off-limits to clients.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
