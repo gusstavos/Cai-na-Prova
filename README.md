@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Cai na Prova
 
 Marketplace brasileiro de aulas particulares. **Responsáveis** contratam e pagam aulas de **Professores** de forma antecipada via **Mercado Pago**; a plataforma retém 20% de comissão (split imediato) e reembolsa automaticamente quando a aula é recusada ou cancelada.
